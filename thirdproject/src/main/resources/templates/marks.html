@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Список оценок</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Оценки</h2>
+
+    <!-- Форма добавления/редактирования оценки -->
+    <div class="card mb-4">
+        <div class="card-header" th:text="${mark.id != null} ? 'Редактировать оценку' : 'Добавить оценку'"></div>
+        <div class="card-body">
+            <form th:action="@{/marks}" th:object="${mark}" method="post">
+                <input type="hidden" th:field="*{id}"/>
+                <div class="mb-3">
+                    <label class="form-label">Описание оценки</label>
+                    <input type="text" th:field="*{description}" class="form-control" placeholder="Введите описание">
+                    <div th:if="${#fields.hasErrors('description')}" class="text-danger" th:errors="*{description}"></div>
+                </div>
+                <button type="submit" class="btn btn-primary" th:text="${mark.id != null} ? 'Сохранить' : 'Добавить'"></button>
+                <a th:if="${mark.id != null}" th:href="@{/marks}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблица оценок -->
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Описание</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="markItem : ${marksList}">
+            <td th:text="${markItem.id}"></td>
+            <td th:text="${markItem.description}"></td>
+            <td>
+                <a th:href="@{/marks/edit/{id}(id=${markItem.id})}" class="btn btn-warning btn-sm">Редактировать</a>
+                <a th:href="@{/marks/delete/{id}(id=${markItem.id})}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Вы уверены, что хотите удалить эту оценку?');">Удалить</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

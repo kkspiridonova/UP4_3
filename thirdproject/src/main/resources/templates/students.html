@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Список студентов</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-5">
+    <h2>Студенты</h2>
+
+    <!-- Форма поиска, фильтрации и сортировки -->
+    <form method="get" action="/students" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="search" class="form-control" placeholder="Поиск по имени"
+                   th:value="${search}">
+        </div>
+        <div class="col-md-3">
+            <select name="groupId" class="form-select">
+                <option value="">Все группы</option>
+                <th:block th:each="grp : ${groups}">
+                    <option th:value="${grp.id}" th:text="${grp.name}"
+                            th:selected="${grp.id} == ${groupId}"></option>
+                </th:block>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="sortDir" class="form-select">
+                <option value="asc" th:selected="${sortDir == 'asc'}">Сортировка: А→Я</option>
+                <option value="desc" th:selected="${sortDir == 'desc'}">Сортировка: Я→А</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Применить</button>
+        </div>
+    </form>
+
+    <!-- Форма добавления нового студента -->
+    <div class="card mb-4">
+        <div class="card-header">Добавить студента</div>
+        <div class="card-body">
+            <form th:action="@{/students}" th:object="${student}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Имя</label>
+                    <input type="text" th:field="*{name}" class="form-control" placeholder="Имя студента">
+                    <div th:if="${#fields.hasErrors('name')}" class="text-danger" th:errors="*{name}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" th:field="*{email}" class="form-control" placeholder="Email студента">
+                    <div th:if="${#fields.hasErrors('email')}" class="text-danger" th:errors="*{email}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Оценка</label>
+                    <select th:field="*{marks.id}" class="form-select">
+                        <option th:each="mark : ${marks}" th:value="${mark.id}" th:text="${mark.description}"></option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('marks')}" class="text-danger" th:errors="*{marks}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Группа</label>
+                    <select th:field="*{group.id}" class="form-select">
+                        <option th:each="grp : ${groups}" th:value="${grp.id}" th:text="${grp.name}"></option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('group')}" class="text-danger" th:errors="*{group}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Курсы</label>
+                    <select th:field="*{courses}" class="form-select" multiple>
+                        <option th:each="course : ${courses}" th:value="${course.id}" th:text="${course.title}"></option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Добавить</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблица студентов -->
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Имя</th>
+            <th>Email</th>
+            <th>Оценка</th>
+            <th>Группа</th>
+            <th>Курсы</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="student : ${students}">
+            <td th:text="${student.id}"></td>
+            <td th:text="${student.name}"></td>
+            <td th:text="${student.email}"></td>
+            <td th:text="${student.marks != null ? student.marks.description : '—'}"></td>
+            <td th:text="${student.group != null ? student.group.name : '—'}"></td>
+            <td>
+                <span th:each="course, iterStat : ${student.courses}">
+                    <span th:text="${course.title}"></span><span th:if="${!iterStat.last}">, </span>
+                </span>
+                <span th:if="${student.courses == null || #lists.isEmpty(student.courses)}">—</span>
+            </td>
+            <td>
+                <a th:href="@{/students/edit/{id}(id=${student.id})}" class="btn btn-warning btn-sm">Редактировать</a>
+                <a th:href="@{/students/delete/{id}(id=${student.id})}" class="btn btn-danger btn-sm"
+                   onclick="return confirm('Вы уверены, что хотите удалить этого студента?');">Удалить</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Пагинация -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/students(page=${currentPage - 1},search=${search},groupId=${groupId},sortDir=${sortDir})}">Назад</a>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link">Страница <span th:text="${currentPage + 1}"></span> из <span th:text="${totalPages}"></span></span>
+            </li>
+            <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/students(page=${currentPage + 1},search=${search},groupId=${groupId},sortDir=${sortDir})}">Вперед</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>
