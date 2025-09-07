@@ -32,7 +32,7 @@ public class CourseController {
         Page<CourseModel> coursePage = courseService.getCourses(page, size, search, sortDir);
 
         model.addAttribute("courses", coursePage.getContent());
-        model.addAttribute("teachers", teacherService.findAllTeachers());
+        model.addAttribute("teachers", teacherService.findAllActiveTeachers());
 
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", coursePage.getTotalPages());
@@ -45,7 +45,7 @@ public class CourseController {
     @GetMapping("/add")
     public String addCourseForm(Model model) {
         model.addAttribute("course", new CourseModel());
-        model.addAttribute("teachers", teacherService.findAllTeachers());
+        model.addAttribute("teachers", teacherService.findAllActiveTeachers());
         return "addCourse";
     }
 
@@ -53,7 +53,7 @@ public class CourseController {
     public String addCourse(@Valid @ModelAttribute CourseModel course,
                             BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("teachers", teacherService.findAllTeachers());
+            model.addAttribute("teachers", teacherService.findAllActiveTeachers());
             return "addCourse";
         }
 
@@ -69,7 +69,7 @@ public class CourseController {
     public String editCourseForm(@PathVariable Long id, Model model) {
         CourseModel course = courseService.findCourseById(id);
         model.addAttribute("course", course);
-        model.addAttribute("teachers", teacherService.findAllTeachers());
+        model.addAttribute("teachers", teacherService.findAllActiveTeachers());
         return "editCourse";
     }
 
@@ -77,7 +77,7 @@ public class CourseController {
     public String updateCourse(@Valid @ModelAttribute CourseModel course,
                                BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("teachers", teacherService.findAllTeachers());
+            model.addAttribute("teachers", teacherService.findAllActiveTeachers());
             model.addAttribute("course", course);
             return "editCourse";
         }

@@ -2,6 +2,8 @@ package com.example.thirdproject.service;
 
 import com.example.thirdproject.model.TeacherModel;
 import com.example.thirdproject.repository.TeacherRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,8 +18,8 @@ public class TeacherServiceImpl implements TeacherService {
     }
 
     @Override
-    public List<TeacherModel> findAllTeachers() {
-        return teacherRepository.findAll();
+    public Page<TeacherModel> findAllTeachers(Pageable pageable) {
+        return teacherRepository.findAllByDeletedFalse(pageable);
     }
 
     @Override
@@ -37,6 +39,14 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Override
     public void deleteTeacher(Long id) {
-        teacherRepository.deleteById(id);
+        teacherRepository.findById(id).ifPresent(t -> {
+            t.setDeleted(true);
+            teacherRepository.save(t);
+        });
     }
+    @Override
+    public List<TeacherModel> findAllActiveTeachers() {
+        return teacherRepository.findAllByDeletedFalse();
+    }
+
 }

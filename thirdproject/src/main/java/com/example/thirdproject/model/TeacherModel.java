@@ -27,6 +27,18 @@ public class TeacherModel {
     @OneToOne(mappedBy = "teacher")
     private CourseModel course;
 
+    @Column(nullable = false, name = "deleted")
+    private Boolean deleted = false;
+
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
+    }
+
+
     public Long getId() {
         return id;
     }
